@@ -3,7 +3,7 @@
 
 if (generate.data) {
     generate.data <- FALSE
-    n <- 300000
+    n <- 4000
     xi.range <- c(0, 1)
     xi <- 0.7
     xi.intern <- inla.models()$likelihood$egp$hyper$theta1$to.theta(xi, interval=xi.range)
@@ -26,14 +26,14 @@ r <- inla(y ~ 1 + x,
                                initial = xi.intern,
                                fixed = FALSE, 
                                prior = "pc.egptail",
-                               param = c(225, xi.range)), 
+                               param = c(25, xi.range)), 
                            shape = list(
                                initial = kappa.intern, 
                                fixed = !TRUE, 
                                prior = "loggamma",
                                param = c(100, 100)))), 
           data = data.frame(y, x),
-          num.threads = "8:2", 
+          num.threads = "8:1", 
           ##control.inla = list(verbose = F, tolerance.step = 1e-6), 
-          verbose = TRUE)
+          verbose = !TRUE)
 print(summary(r))
