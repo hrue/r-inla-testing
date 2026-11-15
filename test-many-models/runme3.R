@@ -1,38 +1,48 @@
 inla.setOption(INLAjoint.features=TRUE)
 
-nm <- 99
-n <- 999
+nm <- 20
+n <- 9999
 y <- rnorm(n)
 
-tref.1a <- Sys.time()
-wd <- "model.files"
-unlink(wd, recursive = TRUE)
 off <- matrix(rnorm(n*nm), n, nm)
 theta <- matrix(runif(nm, min = -0.2, max = 0.2), 1, nm)
 
-r <- inla(y ~ 1,
-          data = list(y = y, offset = off), 
-          offset = off, 
-          verbose = !TRUE, 
-          working.directory = wd, 
-          family = "normal",
-          control.mode = list(theta = theta,
-                              ## add this?  x = ..., 
-                              fixed = TRUE,
-                              restart = FALSE), 
-          control.compute = list(return.marginals = FALSE), 
-          control.inla = list(compute.initial.values = FALSE), 
-          quantiles = c(), 
-          inla.call = "",
-          keep = TRUE,
-          safe = FALSE)
+inla.setOption(num.threads = "10:1")
 
+r <- rep(list(list()), nm)
+tref.1a <- Sys.time()
+for(i in 1:nm) {
+    r[[i]]<- inla(y ~ 1,
+              data = list(y = y, offset = off[, i]), 
+              offset = offset, 
+              family = "normal",
+              verbose = F)
+}
 tref.1a <- Sys.time() - tref.1a
 
+r.tmp <- inla(y ~ 1,
+              data = list(y = y, offset = off[, i]), 
+              offset = off, 
+              family = "normal",
+              inla.call = "",
+              working.directory = ".", 
+              safe = FALSE,
+              verbose = F)
+
 tref.1b <- Sys.time()
-r <- INLA:::inla.run.many(nm, wd, num.threads = "4:1", cleanup = !TRUE, verbose = !TRUE)
+rr <- INLA:::inla.run.many(nm, ".", cleanup = TRUE, verbose = !TRUE)
 tref.1b <- Sys.time() - tref.1b
 
 print(tref.1a + tref.1b)
 print(tref.1a)
 print(tref.1b)
+
+a <- c()
+b <- c()
+for(i in 1:nm) {
+    a <- c(a, r[[i]]$mlik[1, 1])
+    b <- c(b, rr[[i]]$mlik[1, 1])
+}
+names(a) <- NULL
+names(b) <- NULL
+
