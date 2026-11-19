@@ -12,28 +12,22 @@ unlink(temp, recursive = TRUE)
 ##url <- "https://emi-sstcdapp.unavarra.es/bigDM/inst/csv/data.csv"
 ##data <- read.csv(url)
 data <- read.csv("data.csv")
-
-##INLA:::inla.my.update()
-
 load("Rs")
 g <- inla.read.graph(Rs)
 
-formula <- O ~ f(ID.area, model = "bym", graph = g, constr = TRUE)
+
+if (TRUE) {
+    ##INLA:::inla.my.update()
+    library(Matrix)
+    library(sTiles)
+    inla.setOption(smtp = "stiles")
+}
+
+formula <- O ~ f(ID.area, model = "bym2", graph = g, constr = TRUE)
 load("data.INLA")
+
+tref <- Sys.time()
 rr <- inla(formula, data = data.INLA,
            family = "poisson", E = E,
-           control.compute = list(control.gcpo = list(enable = FALSE, num.level.sets = 2)), 
-           keep = TRUE, verbose = T)
-summary(rr)
-rr$cpu.used
-stop("XXXXXXXXXXXXXXXXXX")
-
-r1 <- inla(formula, data = data.INLA,
-           family = "poisson", E = E,
-           control.compute = list(config = TRUE), 
-           verbose = !TRUE)
-
-r2 <- inla(formula, data = data.INLA,
-           family = "poisson", E = E,
-           control.compute = list(config = TRUE), 
-           verbose = !TRUE, inla.call = "inla.mkl.work")
+           safe = F, verbose = !T, debug = !TRUE)
+print(Sys.time() - tref)
