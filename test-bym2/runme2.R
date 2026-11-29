@@ -7,6 +7,7 @@ Q = -inla.graph2matrix(g)
 diag(Q) = g$nnbs
 Q = Q * exp(mean(log(diag(ginv(as.matrix(Q))))))
 
+tref <- Sys.time()
 tau = 1
 rho = 0.3
 n = dim(Q)[1]
@@ -21,6 +22,8 @@ formula = y ~ 1 + f(region,
         model = "bym2", graph = g, constr=TRUE)
 r = inla(formula, family="poisson",
         data=data.frame(y, region=Germany$region), keep=T)
+
+print(Sys.time() - tref)
 
 par(mfrow=c(1, 2))
 germany.map(r$summary.random$region$mean[1:n]-x)

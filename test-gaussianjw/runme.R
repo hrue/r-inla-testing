@@ -1,6 +1,4 @@
-INLA:::inla.my.update()
-inla.setOption(inla.call = "inla.mkl.work")
-inla.setOption(inla.mode = "experimental")
+INLA:::inla.my.update(b = T)
 
 n <- 300
 x <- rnorm(n, sd = 0.5)
@@ -18,5 +16,7 @@ r <- inla( Y ~ 1 + x,
           family = "gaussianjw",
           control.inla = list(cmin = 0), 
           verbose = TRUE)
+r$.args$control.inla$cmin <- -Inf
+r <- inla.rerun(r)
 summary(r)
 

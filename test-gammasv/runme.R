@@ -12,5 +12,6 @@ r <- inla(y ~ 1 + x,
           family = "gammasv",
           scale = s,
           data = data.frame(y, x, s),
-          verbose = !TRUE)
+          control.compute = list(cpo = TRUE), 
+          verbose = TRUE)
 summary(r)

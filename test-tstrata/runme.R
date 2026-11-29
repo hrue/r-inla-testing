@@ -1,6 +1,6 @@
-df = 5
-n = 10000L
-nstrata = 5L
+df = 10
+n = 10^3
+nstrata = 10
 ntot = n * nstrata
 
 z = rnorm(ntot)
@@ -8,7 +8,7 @@ y = numeric(ntot)
 k = 0L
 for(i in 1L:nstrata) {
     j = 1L:n
-    y[k + j] = 1 + z[k+j] + rt(n, df=df) / sqrt(df/(df-2)) 
+    y[k + j] = 1 + z[k+j] + i * rt(n, df=df) / sqrt(df/(df-2)) 
     k = k + n
 }
 
@@ -24,16 +24,10 @@ r = inla(formula,
          family = "tstrata",
          verbose=TRUE,
          strata = strata,
-         control.inla = list(verbose=F, cmin = Inf),
+         control.compute = list(config = TRUE), 
          control.family = list(hyper = hyper.t))
 
-hyper.t = list(dof = list(param = c(df, 0.5)),
-               prec = list(initial = 0,
-                           fixed = TRUE))
-rr = inla(formula,
-         data = data.frame(y, z, strata),
-         family = "t",
-         verbose=TRUE,
-         control.inla = list(verbose=F, cmin = Inf),
-         control.family = list(hyper = hyper.t))
+
+xx <- inla.posterior.sample(1000, r)
+
 

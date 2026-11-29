@@ -1,4 +1,4 @@
-n = 1000
+n = 10000
 x = rnorm(n)
 eta = 1 + x
 mu = exp(eta)
@@ -8,4 +8,7 @@ a = prec.par * prec.scale
 b = mu / (prec.par * prec.scale)
 y = rgamma(n, shape = a, scale = b)
 r = inla(y ~ 1 + x,  data = data.frame(y, x),
-        scale = prec.scale, family = "gamma")
+         scale = prec.scale, family = "gamma",
+         control.compute = list(cpo = TRUE),
+         verbose = TRUE)
+

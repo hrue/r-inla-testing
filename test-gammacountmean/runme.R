@@ -42,15 +42,15 @@ negloglik_gc_rate <- function(par, y, X, T) {
     alpha <- exp(log_alpha)
     if (!is.finite(alpha) || alpha < 0.05) return(1e12)
 
-                                        # Model log(rate): lambda = exp(X %*% gamma)
+    ## Model log(rate): lambda = exp(X %*% gamma)
     eta <- X %*% gamma
     lambda <- as.numeric(exp(eta))
     if (any(!is.finite(lambda)) || any(lambda < 1e-6)) return(1e12)
 
-                                        # Mean count: mu = lambda * T
+    ## Mean count: mu = lambda * T
     mu <- lambda * T
 
-                                        # Link: beta = (alpha * mu + 0.5) / T = alpha * lambda + 0.5 / T
+    ## Link: beta = (alpha * mu + 0.5) / T = alpha * lambda + 0.5 / T
     beta <- alpha * lambda + 0.5 / T
     if (any(beta <= 0)) return(1e12)
 
@@ -64,17 +64,17 @@ negloglik_gc_rate <- function(par, y, X, T) {
 # Simulate data
 # -------------------------------------------------------------
 n <- 3000
-x <- rnorm(n, sd = 0.3)
+x <- scale(rnorm(n))
 X <- cbind(1, x)
 
 # Varying observation windows
-T_obs <- runif(n, 0.333, 3)  # e.g., different durations per unit
+T_obs <- 1+runif(n, 0.1, 10)  # e.g., different durations per unit
 
-alpha_true <- 2.0
+alpha_true <- 1.5
 gamma_true <- c(1.0, -0.6)  # log(rate) = gamma0 + gamma1 * x
 
-E <- runif(n)
 E <- rep(1, n)
+E <- runif(n)
 lambda_true <- as.numeric(exp(log(E) + X %*% gamma_true))  # true rate
 mu_true <- lambda_true * T_obs                    # expected count
 beta_true <- alpha_true * lambda_true + 0.5 / T_obs
@@ -105,7 +105,7 @@ gamma_est <- fit$par[-1]
 r <- inla(Y ~ 1 + x,
           family = "gammacountmean",
           verbose = T,
-          data = list(Y = inla.mdata(y, T_obs), x = x))
-##          data = list(Y = inla.mdata(y, T_obs, E), x = x))
+          control.compute = list(cpo = TRUE), 
+          data = list(Y = inla.mdata(y, T_obs, E), x = x))
 print(c(alpha_est,  gamma_est))
 summary(r)
