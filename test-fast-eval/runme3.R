@@ -1,4 +1,4 @@
-n <- 10^3
+n <- 100
 N <- n
 ##set.seed(982134)
 E <- runif(N) 
@@ -10,7 +10,7 @@ d[] <- 1
 off <- runif(N)
 off.arg <- runif(N)
 
-inla.setOption(num.threads = "1:1")
+inla.setOption(num.threads = "1:2")
 
 intercept <- rep(1, n)
 r <- inla(y ~ -1 + intercept + offset(off), 
@@ -43,6 +43,7 @@ rr <- inla(y ~ -1 + intercept + offset(off),
           control.family = list(variant = 2,
                                 hyper = list(size = list(initial = 1, fixed = TRUE))), 
           verbose = FALSE, safe = FALSE, 
+          keep = T, working.directory = ".", 
           control.expert = list(opt.loglike = TRUE))
 
 
