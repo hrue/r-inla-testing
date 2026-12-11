@@ -1,9 +1,7 @@
-n <- 10^3
+n <- 10^6
 N <- n
 ##set.seed(982134)
 E <- runif(N) * rbinom(N, prob = 0.9, size = 1)
-S <- runif(N) 
-size <- sample(1:10, N, replace = TRUE)
 y <- rpois(n, lambda = 1)
 d <- runif(N)
 d[] <- 1
@@ -17,10 +15,8 @@ r <- inla(y ~ -1 + intercept + offset(off),
           offset = off.arg, 
           E = E,
           weights = d,
-          scale = S, 
-          Ntrials  = size, 
-          data = list(y = y, E = E, d = d, S = S, 
-                      intercept = intercept, size = size, 
+          data = list(y = y, E = E, d = d, 
+                      intercept = intercept, 
                       off = off, off.arg = off.arg),
           control.inla = list(int.strategy = "eb", control.vb = list(enable = FALSE)), 
           family = "poisson", 
@@ -31,10 +27,8 @@ rr <- inla(y ~ -1 + intercept + offset(off),
           offset = off.arg, 
           E = E,
           weights = d,
-          scale = S, 
-          Ntrials  = size, 
-          data = list(y = y, E = E, d = d, S = S, 
-                      intercept = intercept, size = size, 
+          data = list(y = y, E = E, d = d, 
+                      intercept = intercept, 
                       off = off, off.arg = off.arg),
           control.inla = list(int.strategy = "eb", control.vb = list(enable = FALSE)), 
           family = "poisson", 

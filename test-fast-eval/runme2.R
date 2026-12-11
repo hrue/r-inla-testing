@@ -1,4 +1,4 @@
-n <- 10^6
+n <- 10^2
 m <- 5
 N <- m*n
 N2 <- n * 2
@@ -55,7 +55,7 @@ j <- 5
 Y[1:n + k, j] <- y[1:n + k] 
 Y[sample(1:n + k, 100, replace = TRUE), j] <- NA
 
-inla.setOption(num.threads = "1:6")
+inla.setOption(num.threads = "1:2")
 intercept <- as.factor(rep(1:m, each = n))
 
 r <- inla(Y ~ -1 + intercept + offset(off), 
@@ -100,9 +100,9 @@ rr <- inla(Y ~ -1 + intercept + offset(off),
                                  list(hyper = list(prec = list(initial = 0, fixed = TRUE))),
                                  list(),
                                  list()), 
-           keep = T, working.directory = ".", 
+           ##keep = TRUE, working.directory = ".", 
            control.predictor = list(link = 1), 
-           verbose = !FALSE, safe = FALSE, 
+           verbose = FALSE, safe = FALSE, 
            control.expert = list(opt.loglike = TRUE))
 
 r$mlik - rr$mlik
