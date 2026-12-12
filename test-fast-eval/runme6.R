@@ -12,7 +12,6 @@ inla.setOption(num.threads = "1:2")
 intercept <- rep(1, n)
 r <- inla(y ~ -1 + intercept + offset(off), 
           offset = off.arg, 
-          E = E,
           weights = d,
           Ntrials  = size, 
           data = list(y = y, d = d, 
@@ -25,7 +24,6 @@ r <- inla(y ~ -1 + intercept + offset(off),
 
 rr <- inla(y ~ -1 + intercept + offset(off), 
           offset = off.arg, 
-          E = E,
           weights = d,
           Ntrials  = size, 
           data = list(y = y, d = d, 
