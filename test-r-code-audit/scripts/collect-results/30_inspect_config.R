@@ -1,0 +1,10 @@
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/collect-results/common.R")
+e <- load_repo()
+t <- system.time(m <- e$inla.collect.misc(rd))
+print(t)
+cf <- m$configs
+str(cf[c("lite","mpred","npred","mnpred","Npred","n","nz","prior_nz","ntheta","nconfig")])
+print(class(cf$config[[1]]$Q)); print(dim(cf$config[[1]]$Q)); print(length(cf$config[[1]]$Q@x))
+print(isTriangular(cf$config[[1]]$Q)); print(class(cf$A)); print(dim(cf$A))
+Rprof(file.path(scratch, "misc.prof"), interval = 0.002); m <- e$inla.collect.misc(rd); Rprof(NULL)
+print(head(summaryRprof(file.path(scratch, "misc.prof"))$by.total, 25))

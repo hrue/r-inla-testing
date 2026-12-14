@@ -1,0 +1,15 @@
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/graph-q-utils/common.R")
+args <- commandArgs(TRUE); ns <- as.integer(args[1])
+set.seed(1)
+## each subject has 1-5 recurrent event times
+nrec <- sample(1:5, ns, TRUE)
+subject <- rep(seq_len(ns), nrec)
+n <- length(subject)
+time <- ave(rexp(n), subject, FUN = cumsum)
+x1 <- rnorm(ns)[subject]; x2 <- rnorm(ns)[subject]
+dat <- list(y = inla.surv(time, rbinom(n, 1, 0.8), subject = subject), x1 = x1, x2 = x2)
+Rprof(tf <- tempfile(), interval = 0.01)
+t <- system.time(cph <- inla.coxph(y ~ x1 + x2, data = dat), gcFirst = FALSE)
+Rprof(NULL)
+cat("subjects =", ns, " rows =", n, " inla.coxph elapsed:", t[["elapsed"]], " expanded rows:", nrow(cph$data), "\n")
+print(head(summaryRprof(tf)$by.total[, 1:2], 20))

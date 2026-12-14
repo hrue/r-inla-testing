@@ -1,0 +1,7 @@
+source("load_repo.R"); source("patches.R")
+e1 <- apply_patches(load_repo())
+invisible(e1$f(i, model = "iid"))
+Rprof("fp.out", interval = 0.0005, event = "elapsed")
+for (k in 1:1000) e1$f(i, model = "iid")
+Rprof(NULL)
+s <- summaryRprof("fp.out"); print(head(s$by.total, 30))

@@ -1,0 +1,5 @@
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/verify-core-preprocess/loader.R")
+invisible(capture.output(sessionInfo()))
+cs <- count_system(capture.output(sessionInfo())); cat("system calls in sessionInfo:", cs$n, "\n")
+library(microbenchmark)
+print(summary(microbenchmark(si = capture.output(sessionInfo()), times = 20), unit = "ms"))

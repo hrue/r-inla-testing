@@ -1,0 +1,10 @@
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/graph-q-utils/common.R")
+args <- commandArgs(TRUE); n <- as.integer(args[1])
+set.seed(1)
+dat <- data.frame(time = rexp(n), event = rbinom(n, 1, 0.7), x1 = rnorm(n), x2 = rnorm(n), x3 = rnorm(n),
+                  g = factor(sample(letters[1:10], n, TRUE)))
+Rprof(tf <- tempfile(), interval = 0.01)
+t <- system.time(cph <- inla.coxph(inla.surv(time, event) ~ x1 + x2 + x3 + g, data = dat), gcFirst = FALSE)
+Rprof(NULL)
+cat("n =", n, " inla.coxph elapsed:", t[["elapsed"]], " expanded rows:", nrow(cph$data), "\n")
+print(head(summaryRprof(tf)$by.total[, 1:2], 25))

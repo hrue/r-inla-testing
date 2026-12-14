@@ -1,0 +1,21 @@
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/antipattern-sweep/load_repo.R")
+e <- compile_env(load_repo())
+set.seed(1)
+n <- 2e5
+y <- rnorm(n); y[sample(n, 1000)] <- NA
+dd <- tempfile(); dir.create(dd)
+print(system.time(for (k in 1:5) r <- e$inla.create.data.file(y.orig = y, MPredictor = n, family = "gaussian", data.dir = dd, file = tempfile())))
+Rprof(pf <- tempfile(), interval = 0.002)
+for (k in 1:5) r <- e$inla.create.data.file(y.orig = y, MPredictor = n, family = "gaussian", data.dir = dd, file = tempfile())
+Rprof(NULL)
+print(head(summaryRprof(pf)$by.total, 30))
+## pieces
+y.orig <- as.data.frame(y); ind <- seq(0L, n-1L); scale <- rep(1, n)
+print(system.time(for (k in 1:5) {response <- cbind(ind, scale, y.orig)}))
+print(class(response))
+print(system.time(for (k in 1:5) {null.dat <- is.na(response[, 3L]); r2 <- response[!null.dat, ]}))
+print(system.time(for (k in 1:5) m <- as.matrix(r2)))
+print(str(dimnames(m)))
+print(system.time(for (k in 1:5) v <- as.vector(m)))
+m0 <- unname(m)
+print(system.time(for (k in 1:5) v <- as.vector(m0)))

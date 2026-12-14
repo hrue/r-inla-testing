@@ -1,0 +1,15 @@
+source("load_repo.R")
+e <- load_repo()
+set.seed(1)
+n <- 1000
+d <- data.frame(y = rnorm(n), x = rnorm(n), i = sample(1:50, n, TRUE))
+invisible(e$inla(y ~ x + f(i, model = "iid"), data = d, inla.call = ""))  # warm
+t0 <- proc.time()
+for (k in 1:10) invisible(e$inla(y ~ x + f(i, model = "iid"), data = d, inla.call = ""))
+print((proc.time() - t0) / 10)
+Rprof("tiny.out", interval = 0.002, event = "elapsed")
+for (k in 1:10) invisible(e$inla(y ~ x + f(i, model = "iid"), data = d, inla.call = ""))
+Rprof(NULL)
+s <- summaryRprof("tiny.out")
+print(head(s$by.total, 45))
+print(head(s$by.self, 25))

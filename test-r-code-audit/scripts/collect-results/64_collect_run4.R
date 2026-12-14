@@ -1,0 +1,11 @@
+## End-to-end on the baseline-sized run (n = 2e5, Post = 3.47 s inside inla())
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/collect-results/common.R")
+rd4 <- Sys.glob(file.path(scratch, "run4/inla.model/results.files*"))
+e <- load_repo_c(); p <- load_new_c()
+a <- e$inla.collect.results(rd4); b <- p$inla.collect.results(rd4)
+stopifnot(same_result(a, b)); cat("identical (modulo closure envs): TRUE\n"); rm(a, b); invisible(gc())
+fmt("inla.collect.results n=2e5", tm(e$inla.collect.results(rd4), 3), tm(p$inla.collect.results(rd4), 3))
+for (fn in c("inla.collect.predictor", "inla.collect.misc", "inla.collect.random"))
+  fmt(fn, tm(e[[fn]](rd4), 3), tm(p[[fn]](rd4), 3))
+## the installed (byte-compiled package) version, for reference
+fmt("installed INLA vs proposed", tm(INLA:::inla.collect.results(rd4), 3), tm(p$inla.collect.results(rd4), 3))

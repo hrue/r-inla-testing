@@ -1,0 +1,8 @@
+suppressMessages(library(INLA)); library(Matrix)
+inla.setOption(num.threads = "2:1")
+Q <- sparseMatrix(i = c(1, 2, 1), j = c(1, 2, 2), x = c(2, 2, -1), symmetric = TRUE)
+print(system.time(for (k in 1:10) inla.qinv(Q)))
+## scale.model on a graph with 20 islands of 50 nodes (each a path)
+blocks <- lapply(1:20, function(b) { n <- 50; i <- 1:(n-1); sparseMatrix(i = c(i, i+1), j = c(i+1, i), x = 1, dims = c(n, n)) })
+G <- bdiag(blocks); R <- -G; diag(R) <- 0; diag(R) <- -rowSums(R)
+print(system.time(S <- INLA:::inla.scale.model.internal(R, constr = list(A = matrix(1, 1, nrow(R)), e = 0))))

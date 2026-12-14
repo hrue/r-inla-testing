@@ -1,0 +1,16 @@
+source("load_repo.R")
+e <- load_repo()
+set.seed(1)
+n <- 1e6
+d <- data.frame(y = rnorm(n), x1 = rnorm(n), x2 = rnorm(n), x3 = rnorm(n), x4 = rnorm(n), x5 = rnorm(n))
+invisible(e$inla(y ~ 1 + x1, data = d[1:1000, ], inla.call = ""))  # warm caches
+gc()
+t0 <- proc.time()
+invisible(e$inla(y ~ x1 + x2 + x3 + x4 + x5, data = d, inla.call = ""))
+print(proc.time() - t0)
+Rprof("A.out", interval = 0.002, event = "elapsed", memory.profiling = TRUE)
+invisible(e$inla(y ~ x1 + x2 + x3 + x4 + x5, data = d, inla.call = ""))
+Rprof(NULL)
+s <- summaryRprof("A.out", memory = "both")
+print(head(s$by.total[, 1:5], 50))
+print(head(s$by.self[, 1:5], 25))

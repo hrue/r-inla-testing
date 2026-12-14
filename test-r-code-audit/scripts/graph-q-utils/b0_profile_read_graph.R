@@ -1,0 +1,23 @@
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/graph-q-utils/common.R")
+e <- load_repo("read.graph.R")
+for (nn in c(100, 316)) {
+  A <- grid_adj(nn, nn)
+  cat("n =", nrow(A), " nnz =", length(A@x), "\n")
+  t.read <- tm(g <- e$inla.read.graph(A))
+  cat(" inla.read.graph(matrix):", t.read, "s\n")
+  g0 <- g; g0$cc <- NULL
+  t.cc <- tm(e$inla.add.graph.cc(g0))
+  cat("   of which add.graph.cc:", t.cc, "s\n")
+  f <- tempfile()
+  t.w <- tm(e$inla.write.graph(g, filename = f))
+  cat(" inla.write.graph(graph obj, binary):", t.w, "s\n")
+  t.wm <- tm(e$inla.write.graph(A, filename = f))
+  cat(" inla.write.graph(matrix, binary):", t.wm, "s\n")
+  t.rb <- tm(e$inla.read.graph(f))
+  cat(" inla.read.graph(binary file):", t.rb, "s\n")
+  fa <- tempfile()
+  t.wa <- tm(e$inla.write.graph(g, filename = fa, mode = "ascii"))
+  cat(" inla.write.graph(ascii):", t.wa, "s\n")
+  t.ra <- tm(e$inla.read.graph(fa))
+  cat(" inla.read.graph(ascii file):", t.ra, "s\n")
+}

@@ -1,0 +1,15 @@
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/stack-spde/setup.R")
+for (target in c(5000, 50000)) {
+  mesh <- make_mesh(target)
+  cat("mesh nodes:", mesh$n, " triangles:", nrow(mesh$graph$tv), "\n")
+  cat(" fm_fem:", tm(fm_fem(mesh, order = 2)), "\n")
+  cat(" pcmatern:", tm(e$inla.spde2.pcmatern(mesh, prior.range = c(0.1, 0.5), prior.sigma = c(1, 0.5))), "\n")
+  cat(" matern (default, calls fm_diameter):", tm(e$inla.spde2.matern(mesh)), "\n")
+  cat(" fm_diameter:", tm(fm_diameter(mesh)), "\n")
+  sp <- e$inla.spde2.pcmatern(mesh, prior.range = c(0.1, 0.5), prior.sigma = c(1, 0.5))
+  cat(" spde2.precision:", tm(e$inla.spde2.precision(sp, theta = c(0, 0))), "\n")
+  Rprof("prof_spde.out", interval = 0.002)
+  for (i in 1:3) sp <- e$inla.spde2.matern(mesh)
+  Rprof(NULL)
+  print(head(summaryRprof("prof_spde.out")$by.total, 20))
+}

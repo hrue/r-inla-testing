@@ -1,0 +1,30 @@
+ex <- parse("/private/tmp/claude-501/s/600391098748/scratchpad/audit/verify-stack-spde/v_compress.R")
+stop_at <- which(vapply(ex, function(z) any(grepl("environment(e2", deparse(z), fixed = TRUE)), NA))
+for (i in 1:stop_at) eval(ex[[i]])
+mk <- function(df, A = NULL) {
+  n <- nrow(df)
+  if (is.null(A)) A <- Matrix(diag(n) * seq_len(n), sparse = TRUE)
+  e$inla.stack(data = list(y = seq_len(nrow(A))), A = list(A), effects = list(df), compress = FALSE, remove.unused = FALSE)
+}
+chk <- function(label, df, A = NULL) {
+  s <- mk(df, A)
+  o <- e$inla.stack.compress(s); nw <- e2$inla.stack.compress(s)
+  cat(sprintf("%-40s identical=%s  old.ncol=%d new.ncol=%d\n", label, identical(o, nw), ncol(o$A), ncol(nw$A)))
+  invisible(list(o = o, nw = nw))
+}
+r <- chk("NA/NaN mix", data.frame(a = c(NA, NaN, NA, NaN)))
+print(as.matrix(r$o$A)); print(as.matrix(r$nw$A)); print(r$o$effects$data); print(r$nw$effects$data)
+chk("NA/NaN mix two cols", data.frame(a = c(NA, NaN, NA, NaN), b = 1))
+chk("single col factor", data.frame(f = factor(c("b", "a", "b", NA, NA))))
+chk("all equal 2 cols", data.frame(a = rep(1, 5), b = rep("x", 5)))
+chk("n=2 distinct", data.frame(a = 1:2))
+chk("Date", data.frame(d = as.Date("2020-01-01") + c(0, 0, 1, NA, NA), z = 1))
+chk("POSIXct fractional", data.frame(t = as.POSIXct("2020-01-01", tz = "UTC") + c(0.1, 0.1, 0.2), z = 1))
+chk("char strings collating", data.frame(a = c("a", "A", "a", "A"), b = 1))
+chk("-0 and 0", data.frame(a = c(0, -0, 0), b = 1))
+chk("integer large", data.frame(a = c(.Machine$integer.max, NA, .Machine$integer.max), b = 1L))
+## Unused all columns (zero A)
+chk("all A zero", data.frame(a = 1:3), A = Matrix(0, 2, 3, sparse = TRUE))
+## Locale check: strcoll ties?
+Sys.setlocale("LC_COLLATE", "en_US.UTF-8")
+chk("utf8 composed vs decomposed", data.frame(a = c("é", "é", "é", "é"), b = 1))

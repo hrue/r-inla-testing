@@ -1,0 +1,13 @@
+source("load_repo.R"); source("patches.R")
+e1 <- apply_patches(load_repo())
+sys.source("inla_patched.R", envir = e1, keep.source = FALSE)
+for (nm in c("inla", "inla.core", "inla.core.safe")) assign(nm, compiler::cmpfun(get(nm, envir = e1)), envir = e1)
+set.seed(1)
+n <- 1000
+d <- data.frame(y = rnorm(n), x = rnorm(n), i = sample(1:50, n, TRUE))
+invisible(e1$inla(y ~ x + f(i, model = "iid"), data = d, inla.call = ""))
+Rprof("tinyp.out", interval = 0.001, event = "elapsed")
+for (k in 1:30) invisible(e1$inla(y ~ x + f(i, model = "iid"), data = d, inla.call = ""))
+Rprof(NULL)
+s <- summaryRprof("tinyp.out")
+print(head(s$by.total, 40)); print(head(s$by.self, 20))

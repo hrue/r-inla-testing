@@ -1,13 +1,13 @@
 inla.setOption(INLAjoint.features=TRUE)
 
-nm <- 20
-n <- 9999
+nm <- 5
+n <- 99
 y <- rnorm(n)
 
 off <- matrix(rnorm(n*nm), n, nm)
 theta <- matrix(runif(nm, min = -0.2, max = 0.2), 1, nm)
 
-inla.setOption(num.threads = "10:1")
+inla.setOption(num.threads = "1:1")
 
 r <- rep(list(list()), nm)
 tref.1a <- Sys.time()
@@ -20,17 +20,19 @@ for(i in 1:nm) {
 }
 tref.1a <- Sys.time() - tref.1a
 
+wd <- "many.models"
 r.tmp <- inla(y ~ 1,
               data = list(y = y, offset = off[, i]), 
               offset = off, 
               family = "normal",
               inla.call = "",
-              working.directory = ".", 
-              safe = FALSE,
-              verbose = F)
+              working.directory = wd, 
+              keep = TRUE,
+              verbose = FALSE,
+              safe = FALSE)
 
 tref.1b <- Sys.time()
-rr <- INLA:::inla.run.many(nm, ".", cleanup = TRUE, verbose = !TRUE)
+rr <- INLA:::inla.run.many(nm, wd, cleanup = TRUE, verbose = !TRUE)
 tref.1b <- Sys.time() - tref.1b
 
 print(tref.1a + tref.1b)
@@ -45,4 +47,4 @@ for(i in 1:nm) {
 }
 names(a) <- NULL
 names(b) <- NULL
-
+print(a-b)

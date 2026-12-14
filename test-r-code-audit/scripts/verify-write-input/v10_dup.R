@@ -1,0 +1,21 @@
+## Verify finding 10: orphaned covariate files and duplicate Cmatrix writes
+suppressMessages({library(INLA); library(Matrix)}); inla.setOption(num.threads = "2:1")
+set.seed(1); n <- 1e4
+d <- data.frame(y = rnorm(n), x = rnorm(n), g = sample(100, n, TRUE), t = sample(50, n, TRUE))
+C <- forceSymmetric(Matrix::bandSparse(100, k = 0:1, diagonals = list(rep(2.5, 100), rep(-1, 99))))
+wd <- tempfile("v10", tmpdir = "/private/tmp/claude-501/s/600391098748/scratchpad/audit/verify-write-input/wd")
+r <- inla(y ~ x + f(g, model = "generic0", Cmatrix = C) + f(t, model = "rw1"), data = d, working.directory = wd, keep = TRUE); wd <- file.path(wd, "inla.model")
+ini <- readLines(file.path(wd, "Model.ini"))
+files <- list.files(file.path(wd, "data.files"), recursive = TRUE)
+ref <- unique(unlist(regmatches(ini, gregexpr("\\$inladatadir/[^ ]+", ini))))
+ref <- sub("^\\$inladatadir/", "", ref)
+orphan <- setdiff(files, ref)
+cat("data files:", length(files), " referenced:", length(intersect(files, ref)), " orphaned:", length(orphan), "\n")
+cat("orphan sizes (bytes):", file.info(file.path(wd, "data.files", orphan))$size, "\n")
+cat("'Cmatrix =' lines:", sum(grepl("^Cmatrix = ", ini)), "\n")
+cm <- sub("^Cmatrix =  \\$inladatadir/", "", grep("^Cmatrix = ", ini, value = TRUE)); cm <- trimws(cm)
+cat("Cmatrix files identical:", identical(unname(tools::md5sum(file.path(wd, "data.files", cm[1]))), unname(tools::md5sum(file.path(wd, "data.files", cm[2])))), "\n")
+## cost of one redundant covariate write at n = 1e6
+indN <- seq(0L, 1e6 - 1L); cov <- as.numeric(sample(100, 1e6, TRUE)); f <- tempfile()
+print(median(replicate(5, system.time(INLA:::inla.write.fmesher.file(as.matrix(cbind(indN, cov)), filename = f))[["elapsed"]])))
+unlink(wd, recursive = TRUE)

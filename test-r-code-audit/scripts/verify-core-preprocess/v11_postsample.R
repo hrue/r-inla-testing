@@ -1,0 +1,15 @@
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/verify-core-preprocess/loader.R")
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/verify-core-preprocess/patch_lib.R")
+e0 <- load_src(); route_f(e0, "f_e0")
+e2 <- load_src(); patch_P1(e2); patch_P2(e2); route_f(e2, "f_e2")
+set.seed(1)
+n <- 1000; dt <- data.frame(y = rnorm(n), x = rnorm(n), g = sample(1:50, n, TRUE))
+r <- e0$inla(y ~ x + f(g, model = "iid"), data = dt, control.compute = list(config = TRUE), num.threads = "1:1")
+cat("n configs:", length(r$misc$configs$config), "\n")
+cs <- count_system(s0 <- e0$inla.posterior.sample(200, r, seed = 1L, num.threads = "1:1")); print(cs$cmds)
+cs <- count_system(s2 <- e2$inla.posterior.sample(200, r, seed = 1L, num.threads = "1:1")); print(cs$cmds)
+cat("identical samples:", identical(s0, s2), "\n")
+t <- NULL
+for (i in 1:5) t <- rbind(t, c(cur = system.time(e0$inla.posterior.sample(200, r, seed = 1L, num.threads = "1:1"))[["elapsed"]],
+                              P1P2 = system.time(e2$inla.posterior.sample(200, r, seed = 1L, num.threads = "1:1"))[["elapsed"]]))
+print(apply(t, 2, median))

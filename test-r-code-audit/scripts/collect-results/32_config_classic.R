@@ -1,0 +1,15 @@
+## identical() check of the patched inla.collect.misc on the classic-mode config/ layout
+source("/private/tmp/claude-501/s/600391098748/scratchpad/audit/collect-results/common.R")
+inla.setOption(num.threads = "2:1")
+out <- file.path(scratch, "run3"); unlink(out, recursive = TRUE)
+set.seed(3); n <- 3000; id <- sample(1:500, n, TRUE); t <- sample(1:100, n, TRUE)
+y <- rnorm(500)[id] + sin(t / 10) + rnorm(n)
+r <- inla(y ~ 1 + f(id) + f(t, model = "rw2", scale.model = TRUE), data = data.frame(y, id, t),
+          inla.mode = "classic", control.compute = list(config = TRUE, smtp = "taucs"), keep = TRUE, working.directory = out)
+rd3 <- Sys.glob(file.path(out, "inla.model", "results.files*"))
+print(list.files(file.path(rd3, "misc")))
+e <- load_repo_c(); p <- load_new_c()
+a <- e$inla.collect.misc(rd3); b <- p$inla.collect.misc(rd3)
+cat("nconfig:", a$configs$nconfig, " n:", a$configs$n, " nz:", a$configs$nz, "\n")
+cat("identical misc (classic config):", same_result(list(misc = a), list(misc = b)), "\n")
+fmt("collect.misc classic", tm(e$inla.collect.misc(rd3), 5), tm(p$inla.collect.misc(rd3), 5))
